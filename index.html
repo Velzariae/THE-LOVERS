@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <!--
+    ไฟล์นี้แบ่งเป็น 4 ส่วน (ค้นหาคำว่า "ส่วนที่")
+      ส่วนที่ 1  CSS     : สี ฟอนต์ ขนาด ตำแหน่ง
+      ส่วนที่ 2  HTML    : โครงหน้าเว็บ
+      ส่วนที่ 3  ตั้งค่า : ✏️ เพลง เสียง รูป ข้อความ สีฉาก (แก้บ่อยสุด)
+      ส่วนที่ 4  JS      : การทำงานของเว็บ (ปกติไม่ต้องแก้)
+  -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>ของขวัญปีใหม่</title> <!-- ✏️ ชื่อบนแท็บเบราว์เซอร์ -->
+
+  <!-- ✏️ ฟอนต์ (ถ้าเปลี่ยนฟอนต์ ต้องแก้ --font ในส่วน CSS ด้วย) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/mali@5/400.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/mali@5/600.css">
+
+<!-- ████████████████████  ส่วนที่ 1 : CSS (หน้าตา)  ████████████████████ -->
+<style>
+/* =====================================================================
+   หน้าตาของเว็บ
+   ✏️ เปลี่ยนสีและฟอนต์ได้ที่ :root ด้านล่าง
+   ===================================================================== */
+:root {
+  --font: Mali, 'Sarabun', cursive;  /* ฟอนต์ */
+  --text: #ffffff;                   /* สีตัวหนังสือบนท้องฟ้า */
+  --button-bg: #f6e2b3;              /* ปุ่มหลัก */
+  --button-text: #5a2030;
+  --book: #8d1f3d;                   /* ขอบสมุด */
+  --book-light: #a92b4d;             /* ปกสมุด */
+  --book-gold: #f5d58c;              /* ตัวหนังสือบนปก */
+  --paper: #f8f2e6;                  /* กระดาษ */
+  --paper-line: #d9b8a8;             /* เส้นบรรทัด */
+  --ink: #6b1a32;                    /* สีตัวหนังสือในสมุด */
+  --letter-size: 17px;               /* ขนาดตัวหนังสือในสมุด */
+  --matchbox: #b72d3c;               /* กล่องไม้ขีด */
+  --stick: #ccccdd;                  /* ก้านธูป */
+  --stick-head: #9b9bb0;             /* เนื้อธูป */
+  --end-title: #f7d98a;              /* Happy New Year */
+}
+
+/* ---------- พื้นฐาน ---------- */
+* { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+html, body { height: 100%; overflow: hidden; font-family: var(--font); background: #0b0a3a; color: var(--text); }
+#sky, #fx { position: fixed; inset: 0; width: 100%; height: 100%; }
+#fx { pointer-events: none; z-index: 5; }
+#stage { position: fixed; inset: 0; z-index: 2; touch-action: none; }
+#stage:has(.note) { touch-action: pan-y; }
+
+/* ---------- ของที่ใช้หลายฉาก ---------- */
+.abs { position: absolute; }
+.center { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+.row { position: absolute; left: 0; right: 0; display: flex; gap: 10px; justify-content: center; align-items: center; }
+.hint { position: absolute; top: max(28px, 6vh); left: 12px; right: 12px; text-align: center; text-shadow: 0 2px 8px #000; font-size: 15px; }
+.hint b { display: block; font-size: 20px; }
+.btn { font: 600 15px var(--font); border: 0; border-radius: 99px; padding: 10px 24px; background: var(--button-bg); color: var(--button-text); cursor: pointer; box-shadow: 0 4px 14px #0006; }
+.btn.ghost { background: #ffffff18; color: var(--text); border: 1px solid #fff6; }
+
+/* ---------- ฉาก 1: ธูปและไม้ขีด (แก้ตำแหน่งได้ที่ left / top) ---------- */
+.stick { left: calc(50% - 2px); top: 25%; width: 4px; height: 50%; background: var(--stick); }
+.stick::before { content: ''; position: absolute; left: -3px; width: 10px; height: 55%; border-radius: 6px; background: var(--stick-head); }
+.matchbox { left: 8%; top: 30%; width: 100px; height: 60px; background: var(--matchbox); border: 4px solid #f3e1c0; border-bottom: 14px solid #4a2a22; border-radius: 5px; text-align: center; font-size: 13px; padding-top: 8px; }
+.match { left: 20%; top: 52%; width: 44px; height: 100px; cursor: grab; }
+.match::before { content: ''; position: absolute; left: 19px; top: 20px; width: 6px; height: 80px; background: #e8c48a; }
+.match i { position: absolute; left: 15px; top: 8px; width: 14px; height: 18px; border-radius: 50%; background: #d33; }
+.match.lit i { background: radial-gradient(#fff, #fc4 50%, #f60); box-shadow: 0 -8px 18px 8px #fa3a; }
+
+/* ---------- ฉาก 2: กองรูป ---------- */
+.polaroid { background: #fbf8f2; padding: 7px 7px 4px; box-shadow: 0 6px 18px #0008; color: #444; text-align: center; font-size: 13px; }
+.polaroid img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; pointer-events: none; }
+.wipe-hint { background: #000b; padding: 8px 18px; border-radius: 99px; z-index: 999; pointer-events: none; white-space: nowrap; }
+
+/* ---------- ฉาก 3: สมุด ---------- */
+.cover { width: min(52vw, 230px); aspect-ratio: .7; background: linear-gradient(105deg, var(--book) 0 9%, var(--book-light) 10%, var(--book)); border-radius: 6px 14px 14px 6px; border-right: 5px solid #eadbbd; box-shadow: 0 18px 40px #000a; color: var(--book-gold); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-size: 24px; cursor: pointer; }
+.cover big { font-size: 44px; font-weight: 600; }
+.cover small { font-size: 14px; }
+.note { position: absolute; left: 50%; width: min(92vw, 520px); margin-left: max(-46vw, -260px); top: 40px; bottom: calc(4vh + 62px); background: var(--paper); border: 8px solid var(--book); border-left-width: 22px; border-radius: 12px; box-shadow: 0 18px 40px #000a; overflow: hidden; }
+.note .text { height: 100%; overflow-y: auto; touch-action: pan-y; white-space: pre-wrap; overflow-wrap: break-word; color: var(--ink); font-size: var(--letter-size); line-height: 32px; padding: 0 18px 32px; background: repeating-linear-gradient(#0000 0 31px, var(--paper-line) 31px 32px) local; }
+.flip  { animation: flip  .55s ease-in; transform-origin: left center; }
+.flipb { animation: flipb .55s ease-in; transform-origin: right center; }
+@keyframes flip  { from { transform: perspective(1200px) rotateY(-100deg); filter: brightness(.7); } }
+@keyframes flipb { from { transform: perspective(1200px) rotateY(100deg);  filter: brightness(.7); } }
+
+/* ---------- ฉาก 4: นับถอยหลังและตอนจบ ---------- */
+#count { width: 200px; height: 200px; border: 2px solid #fff8; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 110px; color: #ffd9a0; }
+#count span { animation: pop 1s; }
+@keyframes pop { from { transform: scale(1.8); opacity: 0; } 30% { opacity: 1; } }
+.hny { position: absolute; top: 9%; width: 100%; text-align: center; font: italic 600 clamp(36px, 10vw, 68px) Georgia, serif; color: var(--end-title); text-shadow: 0 0 18px #000; }
+.strip { position: absolute; top: 28%; left: 0; display: flex; gap: 14px; width: max-content; animation: slide 40s linear infinite; } /* 40s = ความเร็วรูปวิ่ง */
+.strip .polaroid { width: min(34vw, 170px, 24vh); }
+@keyframes slide { to { transform: translateX(calc(-50% - 7px)); } }
+</style>
+</head>
+<body>
+<!-- ████████████████████  ส่วนที่ 2 : HTML (โครงหน้าเว็บ)  ████████████████████ -->
+  <canvas id="sky"></canvas>   <!-- ฉากหลัง: ท้องฟ้า ดาว พระจันทร์ ตึก -->
+  <div id="stage"></div>       <!-- เนื้อหาแต่ละฉาก -->
+  <canvas id="fx"></canvas>    <!-- พลุและประกายไฟ -->
+
+
+<!-- ████████████████████  ส่วนที่ 3 : ตั้งค่า (✏️ แก้ตรงนี้)  ████████████████████ -->
+<script>
+/* =====================================================================
+   ✏️ ข้อความ รูป เพลง เสียง สี แก้ในส่วนนี้
+   - แก้เฉพาะค่าใน '...' `...` หรือตัวเลข แล้วเซฟ จากนั้นรีเฟรชหน้าเว็บ
+   - ห้ามลบเครื่องหมาย ' ` , [ ] { }
+   - สีของปุ่ม สมุด กระดาษ อยู่ในส่วนที่ 1 (CSS) ตรง :root
+   ===================================================================== */
+
+
+/* ---------- 🎵 เพลงพื้นหลัง ---------- */
+// วางไฟล์เพลงไว้โฟลเดอร์เดียวกับ index.html แล้วใส่ชื่อไฟล์
+// เพลงเริ่มเล่นตอนจุดธูปติด ถ้าหาไฟล์ไม่เจอจะเล่นกล่องดนตรีแทน
+const SONG = 'song.mp3';
+const SONG_VOLUME = 0.4;          // ความดัง 0 ถึง 1 (iPhone/iPad ใช้ปุ่มเสียงของเครื่องแทน)
+
+// กล่องดนตรีสำรอง: ตัวเลขคือความถี่เสียง เลขมาก = เสียงสูง
+const MELODY = [523,659,784,988,880,784,659,587,523,698,880,1047,988,784,587,659];
+const MELODY_SPEED  = 0.42;       // วินาทีต่อโน้ต เลขน้อย = เร็ว
+const MELODY_VOLUME = 0.06;
+
+
+/* ---------- 🔊 ซาวด์เอฟเฟกต์ ---------- */
+// file: ใส่ชื่อไฟล์เสียงของตัวเองได้ เช่น 'boom.mp3' (เว้น '' = ใช้เสียงในเว็บ)
+// volume: ความดัง 0 ถึง 1 (ใส่ 0 = ปิดเสียงนั้น)
+const SFX = {
+  match:     { file: '', volume: 0.7 },  // ขีดไม้ขีดติด
+  firework:  { file: '', volume: 0.7 },  // พลุแตกs
+  page:      { file: '', volume: 0.2 },  // พลิกหน้าสมุด
+  countdown: { file: '', volume: 0.2 },  // นับ 3 2 1
+};
+
+
+/* ---------- 📷 รูป ---------- */
+// ใส่รูปในโฟลเดอร์ photos ตั้งชื่อ 1.jpg, 2.jpg, 3.jpg ...
+const PHOTO_COUNT = 50;           // จำนวนรูปทั้งหมด
+const PHOTO_EXT = 'jpg';          // นามสกุลไฟล์ (ตัวเล็ก/ใหญ่ต้องตรงกับไฟล์)
+const PHOTO_CAPTION = '♡';        // ตัวหนังสือใต้รูป
+const END_PHOTO_COUNT = 27;       // จำนวนรูปที่วิ่งในหน้าสุดท้าย
+
+
+/* ---------- 💬 ข้อความ ---------- */
+const INTRO      = 'มีอะไรจะให้ดู';   // หัวข้อหน้าแรก
+const MATCH_TEXT = 'กล่องไม้ขีด'; // บนกล่องไม้ขีด (<br> = ขึ้นบรรทัด)
+const HINT_1     = 'ลากไม้ขีดไปขีดข้างกล่อง';
+const HINT_2     = 'พาเปลวไฟไปแตะปลายธูปตรงกลาง';
+const HINT_WIPE  = 'ถูหน้าจอเพื่อปัดรูปออก แต่ค่อยๆ ดูทีละรูปก็ดีนะ';
+const BOOK_TITLE = 'แด่เธอคนเก่ง';       // ปกสมุด
+const YEAR       = '2027';
+const END_TITLE  = 'Happy New Year';
+const ENDING     = 'สุขสันต์วันปีใหม่ ❤️ หลังจากนี้มาสร้างความทรงจำไปด้วยกันไปตลอดเลยนะคะ';
+
+
+/* ---------- 💌 ข้อความในสมุด ---------- */
+// ขึ้นบรรทัดใหม่ได้เลย ยาวเกินก็เลื่อนอ่านได้
+// อยากเพิ่มหน้า ให้ก๊อปทั้งก้อน `...`, ไปวางต่อ
+const PAGES = [
+
+// ---------- หน้า 1 ----------
+`ถึงคนดีของเค้า❤️
+
+จากเค้าถึงเธอนะคะ ว่าที่คนรักของเค้า
+หลังจากนี้ขอให้พรทุกข้อที่เค้าได้รับมันส่งผลถึงเธอด้วยนะคะ
+ขอให้มีแต่วันที่ดี ไม่มีเรื่องปวดหัว 
+ขอให้แผลในใจเธอถูกเยียวยาโดยไว แม้อาจมีแผลเป็นปรากฏ ก็ขอให้มันเป็นรอยแผลที่ไม่มีใครเห็น และไม่อายที่ถ้าให้ใครเห็นมัน 
+ขอให้หัวใจที่แข็งแกร่งนี้ ไม่ถูกละเลยจากใครสักคน 
+ขอให้มันถูกโอบกอด และปลอบโยนอย่างดี ไม่ว่าจะหนักหนาสักเท่าไร 
+ขอให้พรุ่งนี้ของคุณมีท้องฟ้าที่สดใสเสมอ ไม่ว่าโลกใบนี้จะใจร้ายกับเธอเพียงใด 
+ขอเธอยังคงความสดใสและน่ารักไว้แบบนี้ตลอดไปนะ
+ขอให้คุณได้เจอ คนที่รู้ว่าคุณชอบกินเมนูอะไร
+ขอให้คุณได้เจอ คนที่ใส่ใจคุณแม้ในเรื่องเล็กน้อย
+ขอให้ไม่ต้องพยายามแก้ปัญหาให้ได้ทุกเรื่อง
+ขอให้ได้เจอศิลปินที่ชอบบ่อย ๆ
+ขอให้กดบัตรคอนเสิร์ตได้ทุกครั้ง
+ขอให้ได้ไปหาศิลปินคนโปรดในทุกโอกาสนะ
+ขอให้เธอต่อสู้เพื่อความสุขตัวเอง
+ขอให้เธอรักษาความสดใสของตัวเองไว้
+ขอให้เธอปกป้องตัวตนของเธอไว้ให้ได้ แม้ในวันที่ยากที่สุดนะ
+ขอให้วันแย่ ๆ เวลาเดินผ่านไปไวไว
+ขอให้เรื่องยาก ๆ ผ่านไปได้ง่ายกว่าที่คิด
+`,
+
+// ---------- หน้า 2 ----------
+`อยากขอบคุณตัวเธอที่ยังมีชีวิตอยู่
+ที่ยังมองเห็นท้องฟ้าสวยๆ
+ที่ยังได้กลิ่นดอกไม้หอมๆ
+ที่ยังได้รสชาติของอร่อย
+ที่ยังได้สัมผัสความอบอุ่นจากใครสักคน
+ที่ยังมีความหวังและศรัทธาในตัวเอง
+ที่ยังมีพรุ่งนี้ให้รอคอย
+ขอให้มีวันที่ได้นอนตื่นสาย กินข้าวเช้าตอนเที่ยง นอนเล่นโทรศัพท์ ดูซีรีส์ อ่านนิยาย ไถโซเชียลบนเตียงจนเย็น กินมาม่ารสโปรดตอนดึก ได้ทำอะไรตามใจตัวเองทั้งวันนะ   ขอให้มีวันที่เธอไม่ต้องเป็นคนเก่ง ไม่ต้องเข้มแข็ง ไม่ต้องดูดีในสายตาใคร ได้เป็นเด็กน้อยคนนั้นที่งอแง ทำอะไรตามใจชิล ได้พักผ่อนอย่างเต็มอิ่มในวันของเธอจริง ๆ
+ขอให้วันเหนื่อย ๆ สุ่มเจอเพลงที่ชอบ
+ขอให้ได้ใช้ชีวิตตอนกลางคืนอย่างเต็มที่
+ขอให้กลับถึงบ้านอย่างปลอดภัย   
+ขอให้หลังจากนี้ทุกฤดูกาล และทุกเทศกาลยังเป็นของเธอ ไม่มีใครมาขโมยไป ขอให้มันยังเต็มไปด้วยรอยยิ้ม และเสียงหัวเราะเสมอ ไม่เสียน้ำตาในทุกเทศกาลนะ   ขอให้คริสต์มาสยังเป็นเทศกาลที่รอคอย และเป็นช่วงเวลาที่ตื่นเต้นเสมอ ได้ใช้เวลาอยู่กับตัวเองและคนที่เธอรัก มีช่วงเวลาพิเศษกับเทศกาลโปรด เป็น best version ของตัวเองในวันพิเศษ เป็นตัวเองที่มีความสุขที่สุดนะ
+เธอรู้ไหม ตอนเธอไม่แต่งหน้าก็ดูดีเหมือนกัน ตอนเธอแต่งตัวสบาย ๆ ก็น่ารักเหมือนกัน หรือแม้แต่ในตอนที่เธอหน้านิ่ง ๆ ไม่ต้องคอยยิ้มให้ใครก็มีเสน่ห์ไปอีกแบบ ขอให้มีเวลาที่เธอได้ปล่อยตัวปล่อยใจบ้าง ไม่ต้องคอยแคร์สายตาคนอื่นตลอดเวลา ได้เป็นเด็กน้อยที่ทำตัวบ้าบอ ไร้สาระ มีอิสระ มีความสุขกับวันของเธอ อย่าตีกรอบตัวเองมากไปเลยนะ ขอให้คนที่บ้านสุขภาพแข็งแรง อยู่ด้วยกันไปนาน ๆ
+ถ้าเธอเหนื่อยก็มางอแงได้นะคะ ไม่ไหวก็โทรมานะ
+ไม่ไหวจริงๆก็บอก อย่าร้องไห้คนเดียว
+ไม่เป็นไรเค้าอยุ่ตรงนี้แล้ว
+ขอให้มีความสุขมาก
+หลังจากนี้เต็มไปด้วยเรื่องราวดีๆ
+อย่าคิดมากกับเรื่องที่ผ่านไปแล้วนะคะ
+ขอให้เจอแต่คนใจดีกับเธอ
+ขอให้เธอเติบโตขึ้น
+โดยไม่สูญเสียความอ่อนโยน
+โลกไม่พรากความใจดีและความสดใสไปจากเธอ
+ไม่ว่าวัยที่โตขึ้นจะหนักแค่ไหนอย่าลืมภูมิใจในตัวเอง
+`,
+
+// ---------- หน้า 3 ----------
+`รู้ไหมว่าเค้ามีความสุขมากแค่ไหน
+เพียงแค่ได้เห็นเธอหัวเราะและสดใสอย่างเต็มที่
+ได้เห็นรอยยิ้มจริงๆจากใจของเธอ
+แค่ได้รู้ว่าเธอมีความสุขดี ได้รู้ว่าปลอดภัยดี
+เค้าก็มีความสุขแล้ว
+มีบางช่วงที่เธอยุ่ง
+ที่เธอเหนื่อย
+บทสนทนาของเราสั้นกว่าปกติ หรืออาจจะมีทะเลาะกันบ้าง
+แต่เค้ากำลังเรียนรู้ว่า
+ความรักมักก็แค่นี้แหละ
+
+เธอเป็นคนเก่งในสายตาเค้าเสมอเลย
+จะรู้ตัวไหมนะว่าเค้าแอบชมว่าเธอหน่ะเจ๋งสุดๆไปเลย
+คิดอยู่ตลอดว่าเธอทำได้ไงกันนะ เธอถึงโครตเก่งเลย
+เค้าภูมิใจในตัวเธอมากเลยนะคะ
+ชอบที่เห็นเธอแฮปปี้กับสิ่งที่เธอชอบและที่เธอทำ
+เค้าคนนี้พร้อมซัพพอร์ตเธอเสมอเลยนะ
+ทุกการเติบโตของเธอ ไม่ว่ามันจะออกมายังไง
+เธอเก่งสำหรับเค้าเสมอเลยนะคะ
+เธอสบายใจได้เลย เพราะเค้าจะคอยเป็นกำลังใจให้เธอในทุกๆวันนะคะ
+จะเป็นคนที่คอยชื่นชมและยินดีกับเธอเสมอเลยนะคะคนเก่ง
+เดี๋ยวเค้าเป็นคนที่คอยฟังทั้งเรื่องไร้สาระและมีสาระของเธอเองนะคะ
+ไม่ต้องเหงาไม่ต้องอยู่คนเดียวแล้วนะคะ
+
+เราทำเลาะกันได้
+เห็นต่างกันได้
+เหนื่อยใส่กันได้
+แค่สุดท้ายหันมาจับมือกันนะคะ
+ปัญญาจะไม่พาเราแยกออกจากกัน
+ความรักมันก็แค่นี้`,
+
+// ---------- หน้า 4 ----------
+`หาก ธันวาคน หมายถึง "การสิ้นสุด"
+ก็ขอให้เป็นการสิ้นสุดของเรื่องแย่ๆทั้งหมด
+ถ้าหาก มกรา หมายถึง "การเริ่มต้นใหม่"
+ก็ขอให้เป็นการเริ่มต้นเรื่องราวที่ดีนะคะ
+
+อย่าลังเลที่จะทักหาเค้าในวันนี้รู้สึกว่าตัวเองไม่น่ารักหรือไม่โอเค
+เค้ากำลังรอเป็นหมอนนุ่มๆรอโอบรับเธอไว้เสมอเลยนะคะ
+และจะเป็นพื้นที่ปลอดภัยให้เธอเองน่า
+
+ก่อนที่เค้าจะมองเห็นเธอ
+เค้าไม่ได้มองหาความรักเลย
+เค้ากำลังหนีความรักด้วยซ้ำ
+แต่พอได้ลองคุยกับเธอ ได้รู้จักเธอ
+หัวใจเค้ากลับบอกว่า
+ให้ลองดูอีกซักครั้ง
+
+ทำอะไรก็มีแต่เธอในหัว
+ไม่คิดว่าจะคลั่งรักใครได้ขนาดนี้
+ไม่รู้ว่าเรียกว่าอะไร
+รู้แค่ว่าถ้าให้รักใครซักคนไปนานๆ
+ก็อยากให้เป็นเธอนะ
+
+หลังจากนี้ขอให้คำว่า "คุณ" แทน นางสาว "กัญญาณัฐ" นะคะ
+เค้าพร้อมมอบความรักให้คุณเสมอ
+แม้ในวันที่คุณหลงลืมไปว่า
+ตัวเองน่ารักมากเพียงใด
+
+ไม่ใช่เพียงวันที่คุณน่ารัก
+ไม่ใช่เพียงวันที่คุณยิ้มเก่ง
+หรือว่าวันที่ใครต่างๆก็ชื่นชมคุณ
+
+แต่รวมถึงวันที่คุณเหนื่อนล้า
+วันที่คุณไม่อยากพูดกับใคร
+วันที่คุณรู้สึกว่าตัวเองไม่น่ารักเอาเสียเลย
+
+ไม่จำเป็นต้องสมบูรณ์แบบ ไม่จำเป็นต้องเก่งกว่าคนอื่น
+เพื่อให้ได้รับรักหรือการยอมรับจากใครสักคนหรอก
+
+เพราะสำหรับเค้าแล้วคุณ
+ควรได้รับความรักในทุกๆวันอยู่ดี
+
+"เค้าชอบเธอนะไม่ใช่บางที ไม่ใช่อาจจะ แต่ว่าแน่นอนและชอบตลอดมา"
+
+แด่เธอคนเก่ง
+รักนะคะ ❤️`,
+
+];
+
+
+/* ---------- 🎨 สีของฉาก พลุ ธูป ---------- */
+const COLORS = {
+  sky:      ['#07072a', '#1d1780', '#5c35a5', '#9a55a8'], // ท้องฟ้า จากบนลงล่าง
+  moon:     '#fff3cf',
+  cityBack: '#3b2d86',            // ตึกแถวหลัง
+  cityFront:'#17134d',            // ตึกแถวหน้า
+  window:   '#ffe9a866',          // ไฟหน้าต่าง
+  sparks:   ['#ffffff', '#ffd36b'], // ประกายธูป
+};
+const FIREWORK_HUES = [];         // [] = สุ่มสี หรือกำหนดเอง เช่น [330, 45] (ชมพู ทอง) ค่า 0-360
+
+
+/* ---------- ⏱️ ความเร็ว (หน่วยเป็นมิลลิวินาที 1000 = 1 วินาที) ---------- */
+const BURN_TIME      = 3500;      // ธูปไหม้นานแค่ไหน
+const FIREWORK_TIME  = 4500;      // ดูพลุนานแค่ไหนก่อนกองรูปขึ้น
+</script>
+
+<!-- ████████████████████  ส่วนที่ 4 : JavaScript (การทำงาน)  ████████████████████ -->
+<script>
+/* =====================================================================
+   การทำงานของเว็บ (ปกติไม่ต้องแก้ ค่าที่แก้ได้อยู่ในส่วนที่ 3)
+
+   สารบัญ
+     1. ตัวช่วย
+     2. รูป
+     3. ฉากหลัง
+     4. พลุและประกายไฟ
+     5. เสียง
+     6. ฉาก: ธูป → กองรูป → สมุด → นับถอยหลัง → ตอนจบ
+   ===================================================================== */
+
+
+/* ========== 1. ตัวช่วย ========== */
+const $ = s => document.querySelector(s);
+const stage = $('#stage');
+const R = (a, b) => a + Math.random() * (b - a);            // สุ่มเลขระหว่าง a กับ b
+const pick = list => list[Math.floor(Math.random() * list.length)];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+let token = 0;                                              // กันคำสั่งของฉากเก่าทำงานข้ามฉาก
+const later = (fn, ms) => { const t = token; setTimeout(() => t === token && fn(), ms); };
+
+function scene(html) {                                      // ล้างจอแล้วใส่ฉากใหม่
+  token++;
+  stage.innerHTML = html;
+  stage.onpointerdown = stage.onpointermove = stage.onpointerup = null;
+}
+function el(html) {                                         // สร้างชิ้นส่วนแล้ววางลงฉาก
+  const d = document.createElement('div');
+  d.innerHTML = html.trim();
+  return stage.appendChild(d.firstChild);
+}
+
+
+/* ========== 2. รูป ========== */
+function placeholder(i) {                                   // รูปตัวอย่างเมื่อหาไฟล์ไม่เจอ
+  const c = document.createElement('canvas'); c.width = 240; c.height = 300;
+  const x = c.getContext('2d'), h = (i * 47 + 200) % 360;
+  const g = x.createLinearGradient(0, 0, 0, 300);
+  g.addColorStop(0, `hsl(${h},60%,35%)`); g.addColorStop(1, `hsl(${h + 60},75%,70%)`);
+  x.fillStyle = g; x.fillRect(0, 0, 240, 300);
+  x.textAlign = 'center'; x.font = '80px serif'; x.fillText('💑', 120, 165);
+  x.fillStyle = '#fff'; x.font = '20px sans-serif'; x.fillText('รูปที่ ' + (i + 1), 120, 240);
+  return c.toDataURL();
+}
+const PHOTOS = Array.from({ length: PHOTO_COUNT }, (_, i) => `photos/${i + 1}.${PHOTO_EXT}`);
+PHOTOS.forEach((src, i) => {
+  const im = new Image();
+  im.onerror = () => {
+    PHOTOS[i] = placeholder(i);
+    document.querySelectorAll(`img[data-n="${i}"]`).forEach(e => e.src = PHOTOS[i]);
+  };
+  im.src = src;
+});
+const polaroid = i => `<div class="polaroid"><img data-n="${i}" src="${PHOTOS[i]}" alt=""><div>${esc(PHOTO_CAPTION)}</div></div>`;
+
+
+/* ========== 3. ฉากหลัง ========== */
+function sky() {
+  const c = $('#sky'), w = c.width = innerWidth, h = c.height = innerHeight, x = c.getContext('2d');
+
+  const g = x.createLinearGradient(0, 0, 0, h);             // ท้องฟ้า
+  [0, .5, .85, 1].forEach((stop, i) => g.addColorStop(stop, COLORS.sky[i]));
+  x.fillStyle = g; x.fillRect(0, 0, w, h);
+
+  for (let i = 0; i < 220; i++) {                           // ดาว
+    x.fillStyle = `rgba(255,255,255,${R(.2, .9)})`;
+    x.fillRect(R(0, w), R(0, h * .75), R(.5, 2), R(.5, 2));
+  }
+
+  x.save();                                                 // พระจันทร์
+  x.shadowColor = '#fff'; x.shadowBlur = 40; x.fillStyle = COLORS.moon;
+  x.beginPath(); x.arc(w * .83, h * .14, Math.min(w, h) * .04, 0, 7); x.fill();
+  x.restore();
+
+  for (const [color, base] of [[COLORS.cityBack, .16], [COLORS.cityFront, .1]]) {  // ตึก
+    for (let p = 0; p < w;) {
+      const bw = R(16, 44), bh = R(.25, 1) * h * base + h * .03;
+      x.fillStyle = color; x.fillRect(p, h - bh, bw, bh);
+      x.fillStyle = COLORS.window;
+      for (let a = p + 4; a < p + bw - 4; a += 7)
+        for (let b = h - bh + 6; b < h; b += 9)
+          if (Math.random() < .18) x.fillRect(a, b, 2, 3);
+      p += bw + 1;
+    }
+  }
+}
+
+
+/* ========== 4. พลุและประกายไฟ ========== */
+const fx = $('#fx'), f = fx.getContext('2d');
+let particles = [], show = false, nextShot = 0;
+
+function resize() { fx.width = innerWidth; fx.height = innerHeight; sky(); }
+addEventListener('resize', resize);
+resize();
+
+function burst(x, y) {                                      // พลุแตก
+  const hue = FIREWORK_HUES.length ? pick(FIREWORK_HUES) : R(0, 360);
+  const speed = Math.min(innerWidth, innerHeight) / 110;
+  for (let i = 0; i < 130; i++) {                           // 130 = จำนวนเม็ดพลุ
+    const a = R(0, 7), v = Math.sqrt(Math.random()) * speed;
+    const h = FIREWORK_HUES.length ? hue : hue + (i % 3) * 45;
+    particles.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: R(45, 85), color: `hsl(${h},95%,70%)` });
+  }
+  sound('firework');
+}
+function rocket() {                                         // ลูกพลุพุ่งขึ้น
+  particles.push({ x: R(.15, .85) * innerWidth, y: innerHeight, vx: R(-.5, .5), vy: -R(.011, .015) * innerHeight, life: R(40, 55), color: '#fff', rising: true });
+}
+function spark(x, y, n = 4) {                               // ประกายธูป
+  for (let i = 0; i < n; i++) {
+    const a = R(0, 7), v = R(1, 5);
+    particles.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: R(6, 16), color: pick(COLORS.sparks) });
+  }
+}
+function loop(t) {
+  f.globalCompositeOperation = 'destination-out';           // ค่อยๆ จางหาง
+  f.fillStyle = 'rgba(0,0,0,.22)'; f.fillRect(0, 0, fx.width, fx.height);
+  f.globalCompositeOperation = 'lighter';
+  if (show && t > nextShot) { rocket(); nextShot = t + R(200, 600); }  // ความถี่พลุ
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i], ox = p.x, oy = p.y;
+    p.x += p.vx; p.y += p.vy; p.vy += p.rising ? .1 : .045; p.life--;
+    if (!p.rising) { p.vx *= .975; p.vy *= .975; }
+    f.strokeStyle = p.color; f.lineWidth = 2.2;
+    f.beginPath(); f.moveTo(ox, oy); f.lineTo(p.x, p.y); f.stroke();
+    if (p.life <= 0 || (p.rising && p.vy > -1)) {
+      particles.splice(i, 1);
+      if (p.rising) burst(p.x, p.y);
+    }
+  }
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+
+/* ========== 5. เสียง ========== */
+let audioCtx, started = false, noSong = false;
+
+function tone(freq, delay, length, volume) {                // สร้างเสียงโน้ตหนึ่งตัว
+  if (!audioCtx || volume <= 0) return;
+  const at = audioCtx.currentTime + delay;
+  const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+  o.type = 'triangle'; o.frequency.value = freq;
+  g.gain.setValueAtTime(volume, at);
+  g.gain.exponentialRampToValueAtTime(.001, at + length);
+  o.connect(g).connect(audioCtx.destination);
+  o.start(at); o.stop(at + length);
+}
+
+// เสียงในเว็บของแต่ละเอฟเฟกต์ (ใช้เมื่อไม่ได้ใส่ไฟล์ในส่วนที่ 3)
+const BUILT_IN = {
+  match:     v => { tone(1800, 0, .08, v); tone(900, .05, .25, v); },
+  firework:  v => tone(R(60, 110), 0, .5, v),
+  page:      v => tone(320, 0, .15, v),
+  countdown: (v, step) => tone(440 + step * 110, 0, .6, v),
+};
+
+// โหลดไฟล์เสียงที่ใส่ไว้ในส่วนที่ 3
+const sfxFiles = {};
+for (const [name, { file, volume }] of Object.entries(SFX)) {
+  if (!file) continue;
+  sfxFiles[name] = new Audio(file);
+  sfxFiles[name].volume = volume;
+}
+const song = new Audio(SONG);
+song.loop = true; song.volume = SONG_VOLUME;
+song.onerror = () => { noSong = true; if (started) melody(); };  // หาไฟล์เพลงไม่เจอ
+
+function sound(name, step = 0) {
+  if (!started) return;                                     // มีเสียงหลังจุดธูปแล้วเท่านั้น
+  const { volume } = SFX[name], a = sfxFiles[name];
+  if (!a) return BUILT_IN[name](volume, step);
+  if (!volume) return;
+  a.currentTime = 0;
+  a.play().catch(() => {});
+}
+
+function melody() {                                         // กล่องดนตรีสำรอง เล่นวน
+  MELODY.forEach((freq, i) => {
+    tone(freq, i * MELODY_SPEED, 1.3, MELODY_VOLUME);
+    if (i % 4 === 0) tone(freq / 4, i * MELODY_SPEED, 1.8, MELODY_VOLUME);
+  });
+  setTimeout(melody, MELODY.length * MELODY_SPEED * 1000);
+}
+function startMusic() {
+  if (started) return;
+  started = true;
+  audioCtx.resume();
+  if (noSong) melody();
+  else song.play().catch(() => {});
+}
+
+// iPad/iPhone ยอมให้มีเสียงหลังผู้ใช้แตะจอเท่านั้น จึงปลดล็อกเสียงตอนยกนิ้ว
+let unlocked = false;
+function unlock() {
+  audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state !== 'running') audioCtx.resume();
+  if (started && !noSong && song.paused) song.play().catch(() => {});
+  if (unlocked) return;
+  unlocked = true;
+  const all = Object.values(sfxFiles);
+  if (!started) all.push(song);
+  all.forEach(a => {
+    a.muted = true;
+    a.play().then(() => { if (!(a === song && started)) a.pause(); a.muted = false; if (a === song && !started) a.currentTime = 0; })
+            .catch(() => { a.muted = false; unlocked = false; });
+  });
+}
+['pointerup', 'touchend', 'click'].forEach(type => addEventListener(type, unlock, true));
+
+
+/* ========== 6. ฉากต่างๆ ========== */
+
+/* --- ฉาก 1: จุดธูป --- */
+function sparkler() {
+  show = false;
+  scene(`<div class="hint"><b>${esc(INTRO)}</b><span id="hint">${esc(HINT_1)}</span></div>`);
+  const stick = el('<div class="abs stick"></div>');
+  const box = el(`<div class="abs matchbox">${MATCH_TEXT}</div>`);
+  const match = el('<div class="abs match"><i></i></div>');
+  const tip = () => { const r = stick.getBoundingClientRect(); return [r.left + r.width / 2, r.top, r.height]; };
+  let dragging = false, lit = false, burning = false;
+  const t = token;
+
+  audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+  stage.onpointerdown = e => { if (match.contains(e.target)) dragging = true; };
+  stage.onpointerup = () => { dragging = false; };
+  stage.onpointermove = e => {
+    if (!dragging || burning) return;
+    match.style.left = e.clientX - 22 + 'px';
+    match.style.top = e.clientY - 60 + 'px';
+    const x = match.offsetLeft + 22, y = match.offsetTop + 16, b = box.getBoundingClientRect();
+    if (!lit && x > b.left - 10 && x < b.right + 10 && y > b.top && y < b.bottom + 20) {   // ขีดกล่อง
+      lit = true;
+      match.classList.add('lit');
+      spark(x, y, 30);
+      $('#hint').textContent = HINT_2;
+    }
+    const [sx, top] = tip();
+    if (lit && Math.hypot(x - sx, y - top) < 45) {          // แตะปลายธูป
+      burning = true;
+      match.style.visibility = 'hidden'; box.remove();   // ซ่อนไว้ ไม่ลบ เพื่อให้รับการยกนิ้วได้ $('.hint').remove();
+      startMusic();
+      sound('match');
+      burn();
+    }
+  };
+
+  function burn() {
+    const start = performance.now();
+    (function step(now) {
+      if (t !== token) return;
+      const k = Math.max(0, Math.min(1, (now - start) / BURN_TIME));
+      const [sx, top, len] = tip();
+      spark(sx, top + len * .55 * k, 7);
+      if (k < 1) return requestAnimationFrame(step);
+      stick.remove();
+      show = true;
+      later(pile, FIREWORK_TIME);
+    })(start);
+  }
+}
+
+/* --- ฉาก 2: กองรูป --- */
+function pile() {
+  scene(''); show = false;
+  const W = innerWidth, H = innerHeight, N = PHOTO_COUNT;
+  const w = Math.min(190, W * .38, H * .27), h = w * 1.4;   // ขนาดรูปในกอง
+  const cols = Math.max(1, Math.round(Math.sqrt(N * W / H))), rows = Math.ceil(N / cols);
+  let left = N;
+  [...Array(N).keys()].sort(() => Math.random() - .5).forEach((n, i) => {
+    const d = el(polaroid(n));
+    d.className += ' abs';
+    Object.assign(d.style, {
+      width: w + 'px',
+      left: (i % cols + .5) * W / cols - w / 2 + R(-30, 30) + 'px',
+      top: (Math.floor(i / cols) + .5) * H / rows - h / 2 + R(-35, 35) + 'px',
+      zIndex: Math.random() * N | 0,
+      transform: `rotate(${R(-28, 28)}deg)`,                // ความเอียง
+      transition: 'transform .6s, opacity .6s',
+    });
+  });
+  el(`<div class="center wipe-hint">${esc(HINT_WIPE)}</div>`);
+
+  const wipe = e => {
+    document.elementsFromPoint(e.clientX, e.clientY)
+      .map(n => n.closest('.polaroid'))
+      .filter((d, i, a) => d && !d.dataset.gone && a.indexOf(d) === i)
+      .slice(0, 3)                                          // ปัดได้ทีละกี่รูป
+      .forEach(d => {
+        d.dataset.gone = 1;
+        d.style.transform = `translate(${(e.clientX < W / 2 ? -1 : 1) * W * 1.3}px, ${R(-200, 200)}px) rotate(${R(-90, 90)}deg)`;
+        d.style.opacity = 0;
+        d.style.pointerEvents = 'none';
+        if (!--left) later(book, 600);
+      });
+  };
+  stage.onpointerdown = wipe;
+  stage.onpointermove = e => (e.buttons || e.pointerType === 'touch') && wipe(e);
+}
+
+/* --- ฉาก 3: สมุด --- */
+function book() {
+  scene(`<div class="center cover" role="button">♡<span>${esc(BOOK_TITLE)}</span><big>${esc(YEAR)}</big><small>แตะเพื่อเปิด</small></div>`);
+  $('.cover').onclick = () => letter();
+}
+function letter(i = 0, dir = 1) {
+  const last = PAGES.length - 1;
+  scene(`<div class="note ${dir > 0 ? 'flip' : 'flipb'}"><div class="text">${esc(PAGES[i])}</div></div>
+    <div class="row" style="bottom:4vh">
+      <button class="btn ghost" id="prev">‹ ก่อนหน้า</button>
+      <span>${i + 1} / ${PAGES.length}</span>
+      <button class="btn" id="next">${i < last ? 'ถัดไป ›' : 'ปิดสมุด ›'}</button>
+    </div>`);
+  sound('page');
+  $('#prev').onclick = () => i ? letter(i - 1, -1) : book();
+  $('#next').onclick = () => i < last ? letter(i + 1, 1) : countdown(3);
+}
+
+/* --- ฉาก 4: นับถอยหลังและตอนจบ --- */
+function countdown(n) {
+  scene(`<div class="center" id="count"><span>${n}</span></div>`);
+  sound('countdown', 3 - n);
+  later(() => n > 1 ? countdown(n - 1) : finale(), 1000);
+}
+function finale() {
+  scene(''); show = true;
+  for (let i = 0; i < 4; i++) rocket();
+  later(() => {
+    const photos = PHOTOS.slice(0, END_PHOTO_COUNT).map((_, i) => polaroid(i)).join('');
+    stage.innerHTML = `<div class="hny">${esc(END_TITLE)}</div>
+      <div class="strip">${photos + photos}</div>
+      <div class="hint" style="top:70%">${esc(ENDING)}<br><br><button class="btn">ดูอีกครั้ง</button></div>`;
+    stage.querySelector('button').onclick = () => { particles = []; sparkler(); };
+  }, 1800);
+}
+
+sparkler();   // เริ่มเว็บ
+</script>
+</body>
+</html>
